@@ -1,41 +1,23 @@
-# MCP Server template for better AI Coding
-
-> Inspired by [MCP Official Tutorial](https://modelcontextprotocol.io/tutorials/building-mcp-with-llms)
+# MCP Server for Text Extraction using IBM watsonx.ai
 
 ## Overview
 
-This template provides a streamlined foundation for building Model Context Protocol (MCP) servers in Python. It's designed to make AI-assisted development of MCP tools easier and more efficient.
+watsonx.ai provides a service called Watson Document Understanding (WDU). This service will convert business documents that are in Image, PDF or Word Document format to a content in Open text based format. Its use in AI/NLP allows you to process these unstructured documents into many Agentic AI solutions for industry business standards.
+
+WDU uses  (Optical Character Recoginition) with Tesseract based solution on scanned documents.
+
+WDU extracts text, tables, and entities from documents in rich formats both machine generated and scanned
+
+WDU supports the common input files and converts them to formats suitable for Gen-AI usage such as Markdown 
+
 
 ## Features
 
-- Ready-to-use MCP server implementation
-- Configurable transport modes (stdio, SSE)
-- Example weather service integration (NWS API)
-- Clean, well-documented code structure
-- Minimal dependencies
-- **Embedded MCP specifications and documentation** for improved AI tool understanding
+- Extracts text from unstructured documents uploaded in IBM COS buckets
+- Documents are secure and not exposed externally
+- MCP server with configurable transport modes (stdio, sse)
+- MCP tool documentation for Agentic solutions
 
-## Cursor Rules Integration
-
-This project uses Cursor Rules for improved AI coding assistance, with patterns from [Awesome Cursor Rules](https://github.com/PatrickJS/awesome-cursorrules).
-
-- **Clean Code Guidelines**: Built-in clean code rules help maintain consistency and quality
-- **Enhanced AI Understanding**: Rules provide context that helps AI assistants generate better code
-- **Standardized Patterns**: Follow established best practices for MCP server implementation
-
-Cursor Rules help both AI coding assistants and human developers maintain high code quality standards and follow best practices.
-
-## Integrated MCP Documentation
-
-This template includes comprehensive MCP documentation directly in the project:
-
-- **Complete MCP Specification** (`protocals/mcp.md`): The full Model Context Protocol specification that defines how AI models can interact with external tools and resources. This helps AI assistants understand MCP concepts and implementation details without requiring external references.
-
-- **Python SDK Guide** (`protocals/sdk.md`): Detailed documentation for the MCP Python SDK, making it easier for AI tools to provide accurate code suggestions and understand the library's capabilities.
-
-- **Example Implementation** (`protocals/example_weather.py`): A practical weather service implementation demonstrating real-world MCP server patterns and best practices.
-
-Having these resources embedded in the project enables AI coding assistants to better understand MCP concepts and provide more accurate, contextually relevant suggestions during development.
 
 ## Requirements
 
@@ -48,24 +30,46 @@ Having these resources embedded in the project enables AI coding assistants to b
 
 ## Getting Started
 
+- Create .env file
+
+Here is an example of .env file
+```bash
+# WatsonX credentials
+LOCATION=us-south
+API_KEY=********
+PROJECT_ID=01a02b34-56cd-77e8-f9g0-1ae234iou1f
+
+# COS credentials
+COS_ENDPOINT_URL=s3.us-east.cloud-object-storage.appdomain.cloud
+COS_ACCESS_KEY=******
+COS_SECRET_KEY=******
+
+# Buckets and files
+BUCKET_NAME_SOURCE=source-documents-bucket
+BUCKET_NAME_TARGET=target-documents-bucket
+TARGET_PATH=target-path-folder-name/ #should always end with `/`
+
+# Optional: Leave empty to auto-create
+CONNECTION_ASSET_ID=
+```
+
+
 ### Installation
 
 1. Clone this repository:
    ```bash
-   git clone https://github.com/yourusername/mcp-server-python-template.git
-   cd mcp-server-python-template
+   git clone https://github.com/pradeepkadiyala80/watsonx-document-extractor
+   cd watsonx-document-extractor
    ```
 
 2. Create a virtual environment and install dependencies:
    ```bash
    python -m venv .venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+   source .venv/bin/activate
    pip install -e .
    ```
 
-### Running the Example Server
-
-The template includes a weather service example that demonstrates how to build MCP tools:
+### Running the MCP Server
 
 ```bash
 # Run with stdio transport (for CLI tools)
@@ -75,75 +79,14 @@ python server.py --transport stdio
 python server.py --transport sse --host 0.0.0.0 --port 8080
 ```
 
-## Creating Your Own MCP Tools
+### Docker file
 
-To create your own MCP tools:
+```bash
+# Mac with an M1/M2/M3 chip (Apple Silicon)
+docker build --platform linux/arm64 -t watsonx-extract .
 
-1. Import the necessary components from `mcp`:
-   ```python
-   from mcp.server.fastmcp import FastMCP
-   ```
+# For Linux build
+docker build --platform linux/amd64 -t watsonx-extract .
 
-2. Initialize your MCP server with a namespace:
-   ```python
-   mcp = FastMCP("your-namespace")
-   ```
-
-3. Define your tools using the `@mcp.tool()` decorator:
-   ```python
-   @mcp.tool()
-   async def your_tool_function(param1: str, param2: int) -> str:
-       """
-       Your tool description.
-       
-       Args:
-           param1: Description of param1
-           param2: Description of param2
-           
-       Returns:
-           The result of your tool
-       """
-       # Your implementation here
-       return result
-   ```
-
-4. Run your server using the appropriate transport:
-   ```python
-   mcp.run(transport='stdio')  # or set up SSE as shown in server.py
-   ```
-
-## Project Structure
-
-- `server.py`: Main MCP server implementation with example weather tools
-- `main.py`: Simple entry point for custom code
-- `protocals/`: Documentation and example protocols
-  - `mcp.md`: Complete MCP specification (~7000 lines)
-  - `sdk.md`: MCP Python SDK documentation
-  - `example_weather.py`: Example weather service implementation
-- `pyproject.toml`: Project dependencies and metadata
-
-## Understanding MCP
-
-The Model Context Protocol (MCP) is a standardized way for AI models to interact with external tools and resources. Key concepts include:
-
-- **Tools**: Functions that models can call to perform actions or retrieve information
-- **Resources**: External data sources that models can reference
-- **Transports**: Communication channels between clients and MCP servers (stdio, SSE)
-- **Namespaces**: Logical groupings of related tools
-
-This template is specifically designed to make working with MCP more accessible, with the integrated documentation helping AI tools better understand and generate appropriate code for MCP implementations.
-
-## Learning Resources
-
-- [MCP Official Documentation](https://modelcontextprotocol.io/docs)
-- [Protocol Documentation](./protocals/mcp.md)
-- [SDK Guide](./protocals/sdk.md)
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
+# Run the docker container
+docker run -p 8181:8181 --env-file .env watsonx-extract:latest
