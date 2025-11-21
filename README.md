@@ -4,8 +4,6 @@
 
 watsonx.ai provides a service called Watson Document Understanding (WDU). This service will convert business documents that are in Image, PDF or Word Document format to a content in Open text based format. Its use in AI/NLP allows you to process these unstructured documents into many Agentic AI solutions for industry business standards.
 
-WDU uses  (Optical Character Recoginition) with Tesseract based solution on scanned documents.
-
 WDU extracts text, tables, and entities from documents in rich formats both machine generated and scanned
 
 WDU supports the common input files and converts them to formats suitable for Gen-AI usage such as Markdown 
